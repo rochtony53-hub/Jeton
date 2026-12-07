@@ -1,0 +1,9 @@
+{
+  "appId": "com.mboty.jeton",
+  "appName": "Jeton",
+  "webDir": "www",
+  "backgroundColor": "#f1f5f9",
+  "android": {
+    "allowMixedContent": false
+  }
+}

@@ -1,0 +1,55 @@
+name: Build Jeton APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Écrire la configuration GitHub (stockage partagé)
+        env:
+          JETON_PAT: ${{ secrets.JETON_PAT }}
+        run: |
+          if [ -z "$JETON_PAT" ]; then echo "Secret JETON_PAT manquant (Settings > Secrets and variables > Actions)"; exit 1; fi
+          printf 'window.JETON_CONFIG = { repo: "%s", path: "data/jetons.json", token: "%s" };\n' "${{ github.repository }}" "$JETON_PAT" > www/js/config.js
+
+      - name: Installer les dépendances
+        run: npm install
+
+      - name: Générer les icônes / splash Android
+        run: npx @capacitor/assets generate --iconBackgroundColor '#7c3aed' --splashBackgroundColor '#0f172a' || true
+
+      - name: Créer le projet Android si absent
+        run: if [ ! -d android ]; then npx cap add android; fi
+
+      - name: Synchroniser Capacitor
+        run: npx cap sync android
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Accepter les licences SDK
+        run: yes | sdkmanager --licenses >/dev/null 2>&1 || true
+
+      - name: Compiler l'APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Téléverser l'APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Jeton-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

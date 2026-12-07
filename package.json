@@ -1,0 +1,17 @@
+{
+  "name": "jeton-app",
+  "version": "1.0.0",
+  "description": "Application de gestion des jetons",
+  "scripts": {
+    "assets": "npx @capacitor/assets generate --iconBackgroundColor '#7c3aed' --splashBackgroundColor '#0f172a'",
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/assets": "^3.0.5"
+  }
+}
